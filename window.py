@@ -128,7 +128,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     # create window
     if args.url:
-        # prepend http:// if not present
+        # prepend https:// if not present
         if not urlparse(args.url).scheme:
             # check if url is a file and it exists
             path = pathlib.Path(args.url)
@@ -137,8 +137,8 @@ if __name__ == "__main__":
                 args.url = f"file://{path.absolute()}"
                 logging.info(f"url: {args.url}")
             else:
-                logging.info("no scheme present, prepending http://")
-                args.url = "http://" + args.url
+                logging.info("no scheme present, prepending https://")
+                args.url = "https://" + args.url
     browser = FullScreenBrowser(url=args.url, isDeveloper=args.developer, closeKey=Gdk.KEY_Escape)
     # run minimized
     Gtk.main()

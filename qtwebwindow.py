@@ -79,8 +79,8 @@ def main():
             args.url = f"file://{path.absolute()}"
             logging.info(f"url: {args.url}")
         else:
-            logging.info("no scheme present, prepending http://")
-            args.url = "http://" + args.url
+            logging.info("no scheme present, prepending https://")
+            args.url = "https://" + args.url
 
     app = QApplication(sys.argv)
     # close app when browser window is closed
