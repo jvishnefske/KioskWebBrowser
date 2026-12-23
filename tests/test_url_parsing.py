@@ -33,8 +33,8 @@ def normalize_url(url, base_path=None):
     if path.is_file():
         return f"file://{path.absolute()}"
 
-    # Default to http scheme
-    return f"http://{url}"
+    # Default to https scheme
+    return f"https://{url}"
 
 
 class TestUrlNormalization:
@@ -52,11 +52,11 @@ class TestUrlNormalization:
         result = normalize_url(url)
         assert result == url
 
-    def test_url_without_scheme_gets_http_prefix(self):
-        """URLs without scheme should get http:// prepended."""
+    def test_url_without_scheme_gets_https_prefix(self):
+        """URLs without scheme should get https:// prepended."""
         url = "example.com"
         result = normalize_url(url)
-        assert result == "http://example.com"
+        assert result == "https://example.com"
 
     def test_none_url_returns_none(self):
         """None URL should return None."""
