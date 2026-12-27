@@ -33,7 +33,8 @@ def test_window_is_a_centred_fullscreen_browser(browser):
     assert browser.state["title"] == "Fullscreen Browser"
     assert browser.state["size"] == (800, 600)
     assert browser.state["position"] == Gtk.WindowPosition.CENTER
-    assert browser.state["shown"] and browser.state["fullscreen"]
+    assert browser.state["shown"]
+    assert browser.state["fullscreen"]
     assert browser.state["children"] == [browser.webkit]
     assert browser.state["events"] & Gdk.EventMask.KEY_PRESS_MASK
     assert browser.webkit.focused
