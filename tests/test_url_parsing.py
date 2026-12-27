@@ -1,40 +1,8 @@
-"""Tests for URL parsing logic used in the kiosk browsers."""
+"""Tests for urls.normalize_url, the URL handling both kiosk browsers use."""
 
-import pathlib
 from urllib.parse import urlparse
 
-
-def normalize_url(url, base_path=None):
-    """
-    Normalize a URL string to a proper URL format.
-
-    This mirrors the logic used in qtwebwindow.py and window.py.
-
-    Args:
-        url: The URL string to normalize
-        base_path: Optional base path for resolving relative file paths
-
-    Returns:
-        Normalized URL string with proper scheme
-    """
-    if not url:
-        return None
-
-    parsed = urlparse(url)
-    if parsed.scheme:
-        return url
-
-    # Check if it's a file path
-    if base_path:
-        path = base_path / url
-    else:
-        path = pathlib.Path(url)
-
-    if path.is_file():
-        return f"file://{path.absolute()}"
-
-    # Default to https scheme
-    return f"https://{url}"
+from urls import normalize_url
 
 
 class TestUrlNormalization:
@@ -80,8 +48,18 @@ class TestUrlNormalization:
         test_file.write_text("<html></html>")
 
         result = normalize_url(str(test_file))
-        assert result.startswith("file://")
-        assert str(test_file.absolute()) in result
+        assert result == f"file://{test_file.absolute()}"
+
+    def test_relative_file_is_made_absolute(self, tmp_path, monkeypatch):
+        """A file named relative to the working directory gets its absolute path."""
+        (tmp_path / "kiosk.html").write_text("<html></html>")
+        monkeypatch.chdir(tmp_path)
+        assert normalize_url("kiosk.html") == f"file://{tmp_path.absolute()}/kiosk.html"
+
+    def test_missing_file_is_treated_as_a_host(self, tmp_path, monkeypatch):
+        """A name that is not an existing file is taken as a host name."""
+        monkeypatch.chdir(tmp_path)
+        assert normalize_url("kiosk.html") == "https://kiosk.html"
 
 
 class TestUrlParsing:
