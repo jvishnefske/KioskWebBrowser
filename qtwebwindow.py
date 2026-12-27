@@ -5,9 +5,7 @@ this sort of works, but does not have a way to exit in fullscreen mode.
 """
 import sys
 import logging
-import pathlib
 import argparse
-from urllib.parse import urlparse
 # use QWebEngineView instead of from pyside2
 # https://stackoverflow.com/questions/52709871/how-to-use-qwebengineview-in-pyqt5
 import signal
@@ -16,6 +14,8 @@ from PySide2 import QtCore
 from PySide2.QtCore import QUrl, QEventLoop, QTimer, Qt, SIGNAL, SLOT, Slot
 from PySide2.QtWidgets import QApplication, QMainWindow
 from PySide2.QtWebEngineWidgets import QWebEngineView
+
+from urls import normalize_url
 print("using PySide2")
 # except ImportError:
 #     from PyQt5 import Qt
@@ -36,7 +36,8 @@ class MyQtKiosk(QMainWindow):
         self.connect(SIGNAL("loadFinished(bool)"), self.on_load_finished)
         # close if close key is pressed
         # self.connect(SIGNAL("keyPressEvent(QKeyEvent)"), self.key_press_handler)
-        signal.signal(signal.SIGINT, self.close)
+        # a signal handler gets signum and frame; QMainWindow.close takes neither
+        signal.signal(signal.SIGINT, lambda _signum, _frame: self.close())
         self.show()
 
 
@@ -54,11 +55,11 @@ class MyQtKiosk(QMainWindow):
     def load(self, url):
         self.webview.load(QUrl(url))
 
-def main():
+def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument('--url', help='url to open', required=False)
     parser.add_argument('--debug', action='store_true', help='enable debug logging')
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
 
     if args.debug:
@@ -69,18 +70,11 @@ def main():
     logging.info("starting")
     if not args.url:
         logging.info("no url specified, opening default")
-    args.url = 'kiosk.html'
+        args.url = 'kiosk.html'
 
-    if not urlparse(args.url).scheme:
-        # check if url is a file and it exists
-        path = pathlib.Path(args.url)
-        if path.is_file():
-            # make file into a url
-            args.url = f"file://{path.absolute()}"
-            logging.info(f"url: {args.url}")
-        else:
-            logging.info("no scheme present, prepending https://")
-            args.url = "https://" + args.url
+    # a bare host name gets https://, an existing file a file:// URL
+    args.url = normalize_url(args.url)
+    logging.info(f"url: {args.url}")
 
     app = QApplication(sys.argv)
     # close app when browser window is closed

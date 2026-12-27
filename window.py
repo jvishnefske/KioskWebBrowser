@@ -1,14 +1,13 @@
 # gobject fullscreen browser window 
-import pathlib
 import gi
 gi.require_version('Gdk', '3.0')
 gi.require_version('WebKit2', '4.0')
 gi.require_version('Gtk', '3.0')
-from urllib.parse import urlparse
 import logging
-import re
 import signal
 import argparse
+
+from urls import normalize_url
 
 #webkit2
 from gi.repository import Gdk, Gtk, WebKit2
@@ -44,11 +43,10 @@ class FullScreenBrowser(Gtk.Window):
         else:
             index_html = """<html><head><title>Hello World</title></head><body>Hello World</body></html>"""
             self.webkit.load_html(index_html, "file:///")
-        # call destroy when SIGINT is received
-        signal.signal(signal.SIGINT, self.close)
-        # close on esc
+        # call destroy when SIGINT is received (a signal handler gets signum and frame)
+        signal.signal(signal.SIGINT, lambda _signum, _frame: self.close())
+        # close on esc (on_key_press is connected above)
         self.add_events(Gdk.EventMask.KEY_PRESS_MASK)
-        self.connect("key-press-event", self.on_key_press)
 
         self.add(self.webkit)
         self.show_all()
@@ -118,27 +116,23 @@ class FullScreenBrowser(Gtk.Window):
         logging.info("on_estimated_load_progress_changed")
 
 
-if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO)
+def main(argv=None):
     parser = argparse.ArgumentParser(description='WebKit2 kiosk')
     # optional url
     parser.add_argument('--url', help='url to load', default=None)
     # optional developer mode
     parser.add_argument('--developer', help='developer mode', action='store_true')
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    # a bare host name gets https://, an existing file a file:// URL
+    url = normalize_url(args.url)
+    if url:
+        logging.info(f"url: {url}")
     # create window
-    if args.url:
-        # prepend https:// if not present
-        if not urlparse(args.url).scheme:
-            # check if url is a file and it exists
-            path = pathlib.Path(args.url)
-            if path.is_file():
-                # make file into a url
-                args.url = f"file://{path.absolute()}"
-                logging.info(f"url: {args.url}")
-            else:
-                logging.info("no scheme present, prepending https://")
-                args.url = "https://" + args.url
-    browser = FullScreenBrowser(url=args.url, isDeveloper=args.developer, closeKey=Gdk.KEY_Escape)
-    # run minimized
+    browser = FullScreenBrowser(url=url, isDeveloper=args.developer, closeKey=Gdk.KEY_Escape)
     Gtk.main()
+    return browser
+
+
+if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO)
+    main()
