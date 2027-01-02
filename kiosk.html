@@ -77,10 +77,10 @@
         var minimumFps = 1000;
         var lastLoop = new Date;
         function updateFPS() {
-            thisLoop = new Date;
+            const thisLoop = new Date;
             delta = thisLoop - lastLoop;
             lastLoop = thisLoop;
-            fps = 1000 / delta;
+            const fps = 1000 / delta;
             fpsHistorySum += fps;
             fpsHistoryIndex++;
             if (fpsHistoryIndex >= fpsHistoryLength) {
@@ -102,7 +102,7 @@
         var drawingHeight = 100;
         function updateCanvas() {
             // draw red x across entire canvas if telemetry is not up to date.
-            canvas = document.getElementById('canvas');
+            const canvas = document.getElementById('canvas');
             // check for canvas support
 
             if (!canvas) {
@@ -115,7 +115,7 @@
             }
             var centerx = drawingWidth / 2;
             var centery = drawingHeight / 2;
-            ctx = canvas.getContext('2d');
+            const ctx = canvas.getContext('2d');
             // set stroke width to 2 point
             var path1 = new Path2D();
             path1.moveTo(0, 0);
@@ -132,7 +132,7 @@
         }
         function setupCanvas() {
             // get the canvas css pixels, and set height and width
-            canvas = document.getElementById('canvas');
+            const canvas = document.getElementById('canvas');
             // get the number os pixels wide the canvas is.
             var subPixelcoeficient = 2;
             var cssWidthPixels = window.innerWidth * subPixelcoeficient;
@@ -143,7 +143,7 @@
             // scale drawing space of 1000x1000 to fit the canvas
             var scale = Math.min(cssWidthPixels / drawingWidth, cssHeightPixels / drawingHeight);
             console.log("scale:" + scale);
-            ctx = canvas.getContext('2d');
+            const ctx = canvas.getContext('2d');
             ctx.scale(scale, scale);
             // find if the canvas is using hardware rendering
             var isHardware = ctx.webkitBackingStorePixelRatio ||
