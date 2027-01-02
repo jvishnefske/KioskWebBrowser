@@ -9,20 +9,12 @@ import argparse
 # use QWebEngineView instead of from pyside2
 # https://stackoverflow.com/questions/52709871/how-to-use-qwebengineview-in-pyqt5
 import signal
-from PySide2 import QtGui
-from PySide2 import QtCore
-from PySide2.QtCore import QUrl, QEventLoop, QTimer, Qt, SIGNAL, SLOT, Slot
+from PySide2.QtCore import QUrl, Qt, SIGNAL
 from PySide2.QtWidgets import QApplication, QMainWindow
 from PySide2.QtWebEngineWidgets import QWebEngineView
 
 from urls import normalize_url
 print("using PySide2")
-# except ImportError:
-#     from PyQt5 import Qt
-#     from PyQt5.QtWidgets import QApplication
-#     from PyQt5.QtCore import QUrl, pyqtSignal as SIGNAL
-#     from PyQt5.QtWebEngineWidgets import QWebEngineView
-#     print("using PyQt5")
 
 class MyQtKiosk(QMainWindow):
     def __init__(self) -> None:

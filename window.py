@@ -76,9 +76,6 @@ class FullScreenBrowser(Gtk.Window):
         webkitSettings.set_enable_webgl(True)
         webkitSettings.set_enable_write_console_messages_to_stdout(True)
         webkitSettings.set_enable_xss_auditor(True)
-
-        # disable right click menu
-        settings = self.webkit.get_settings()
     def close(self):
         logging.info("closing.")
         self.destroy()
